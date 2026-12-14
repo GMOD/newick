@@ -54,6 +54,15 @@ describe('writeNewick', () => {
     }
   })
 
+  test('keeps numeric internal names distinct from legacy heights', () => {
+    const tree = parseNewick("(('A',B)'95',C)'-1.5e2';")
+    const written = writeNewick(tree)
+
+    expect(written).toBe("((A,B)'95',C)'-1.5e2';")
+    expect(parseNewick(written)).toEqual(tree)
+    expect(parseNewick(written, { postParenNumeric: 'length' })).toEqual(tree)
+  })
+
   test('writes a caterpillar tree deeper than the call stack', () => {
     let node: NewickNode = { name: 'T0' }
     for (let i = 1; i < 20_000; i++) {
