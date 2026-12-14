@@ -53,7 +53,7 @@ export interface ParseNewickOptions {
   postParenNumeric?: PostParenNumeric
 }
 
-const NUMERIC_TOKEN = /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/
+export const NUMERIC_TOKEN = /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/
 
 interface Token {
   text: string
