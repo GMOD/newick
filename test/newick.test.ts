@@ -250,3 +250,29 @@ describe('bracketed comments', () => {
     ])
   })
 })
+
+describe('malformed and multi-tree input', () => {
+  test('reads the first tree of a multi-tree file', () => {
+    expect(parseNewick('(A,B)x;\n(C,D)y;\n')).toEqual({
+      name: 'x',
+      children: [{ name: 'A' }, { name: 'B' }],
+    })
+  })
+
+  // each of these returned a single leaf or undefined
+  test.each(['(A,(B,C', '(A,B', '(A,B));', 'A,B;', '(A,B),C;'])(
+    'throws on unbalanced input %s',
+    text => {
+      expect(() => parseNewick(text)).toThrow(/Invalid Newick/)
+    },
+  )
+
+  test.each([
+    [';(A,B);'],
+    ['[made by x];(A,B);'],
+    ['# made by x; v2\n(A,B);'],
+    ['#NEXUS\nbegin trees;\n tree t = [&R] (A,B);\nend;'],
+  ])('a ; before the tree does not end it: %s', text => {
+    expect(parseNewick(text).children?.map(c => c.name)).toEqual(['A', 'B'])
+  })
+})

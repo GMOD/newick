@@ -154,6 +154,11 @@ export default function parseNewick(
     const token = tokens[i]!
     const subtree: NewickNode = {}
     if (token.delim) {
+      // a file may hold several trees; only the first is read. A `;` before any
+      // tree ends a comment line or a NEXUS command, not the tree
+      if (token.text === ';' && ancestors.length === 0 && tree.children) {
+        break
+      }
       switch (token.text) {
         case '(':
           tree.children = [subtree]
@@ -161,12 +166,20 @@ export default function parseNewick(
           tree = subtree
           break
         case ',':
-          ancestors.at(-1)?.children?.push(subtree)
+          if (ancestors.length === 0) {
+            throw new Error('Invalid Newick: "," outside parentheses')
+          }
+          ancestors.at(-1)!.children!.push(subtree)
           tree = subtree
           break
-        case ')':
-          tree = ancestors.pop()!
+        case ')': {
+          const parent = ancestors.pop()
+          if (!parent) {
+            throw new Error('Invalid Newick: unmatched ")"')
+          }
+          tree = parent
           break
+        }
         default:
           // ':' and ';' are consumed by the label that follows them
           break
@@ -195,6 +208,9 @@ export default function parseNewick(
     ) {
       tree.name = token.text
     }
+  }
+  if (ancestors.length > 0) {
+    throw new Error('Invalid Newick: unclosed "("')
   }
   return tree
 }
