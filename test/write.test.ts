@@ -54,6 +54,18 @@ describe('writeNewick', () => {
     }
   })
 
+  // R's ape and treeio keep the quotes, so a quoted support value reads as NA
+  test('writes a numeric internal name bare', () => {
+    const text = '((A,B)95,(C,D)80,E);'
+    const tree = parseNewick(text, { postParenNumeric: 'name' })
+    expect(writeNewick(tree)).toBe(text)
+  })
+
+  test('reads back an empty name', () => {
+    const tree = parseNewick("('',B);")
+    expect(parseNewick(writeNewick(tree))).toEqual(tree)
+  })
+
   test('writes a caterpillar tree deeper than the call stack', () => {
     let node: NewickNode = { name: 'T0' }
     for (let i = 1; i < 20_000; i++) {

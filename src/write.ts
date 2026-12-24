@@ -6,7 +6,7 @@ import type { NewickNode } from './newick.ts'
 const needsQuotes = /[\s(),:;[\]']/
 
 function quote(name: string) {
-  return needsQuotes.test(name) ? `'${name.replaceAll("'", "''")}'` : name
+  return `'${name.replaceAll("'", "''")}'`
 }
 
 /**
@@ -25,7 +25,10 @@ export function writeNewick(root: NewickNode) {
         written.delete(child)
       }
     }
-    text += quote(node.name ?? '')
+    const { name } = node
+    if (name !== undefined) {
+      text += name === '' || needsQuotes.test(name) ? quote(name) : name
+    }
     if (node.length !== undefined) {
       text += `:${node.length}`
     }
