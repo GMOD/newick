@@ -83,8 +83,13 @@ export function rerootTree<N extends Tree<N>>(
       above = undefined
     } else if (i === path.length - 1 && children.length === 1) {
       const only = children[0]!
+      // the old root's two branches are one, so a support value on either
+      // labels it; a tip's name is its own
+      const name =
+        i > 1 && only.children?.length ? (only.name ?? below.name) : only.name
       above = {
         ...only,
+        name,
         length: length(
           (only.length ?? 0) + (below.length ?? 0) - (i === 1 ? at : 0),
         ),

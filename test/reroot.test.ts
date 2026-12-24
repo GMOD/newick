@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import parseNewickWith from '../src/newick.ts'
-import { midpointRoot, rerootTree } from '../src/reroot.ts'
+import { midpointRoot, preorder, rerootTree } from '../src/reroot.ts'
 
 import type { NewickNode } from '../src/newick.ts'
 
@@ -163,4 +163,26 @@ describe('midpointRoot', () => {
     const out = midpointRoot(tree)
     expect(out.children).toHaveLength(2)
   })
+})
+
+test.each([
+  ['A', '((A:1,B:1)95:1,(C:1,D:1):1);'],
+  ['C', '((A:1,B:1)95:1,(C:1,D:1):1);'],
+  ['A', '((A:1,B:1):1,(C:1,D:1)95:1);'],
+])(
+  'rerooting at %s keeps the support of the split the old root sat on: %s',
+  (name, text) => {
+    const tree = parseNewick(text)
+    const target = preorder(tree).find(n => n.name === name)!
+    const names = preorder(rerootTree(tree, target)).map(n => n.name)
+    expect(names.filter(n => n === '95')).toHaveLength(1)
+  },
+)
+
+test('rerooting does not name a tip after a support value', () => {
+  const tree = parseNewick('((A:1,B:1)95:1,C:1);')
+  const target = preorder(tree).find(n => n.name === 'A')!
+  const names = preorder(rerootTree(tree, target)).map(n => n.name)
+  expect(names).toContain('C')
+  expect(names).not.toContain('95')
 })
