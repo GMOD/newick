@@ -1,3 +1,19 @@
+## [1.2.0](https://github.com/GMOD/newick/compare/v1.1.0...v1.2.0) (2026-12-26)
+
+### Bug Fixes
+
+- WriteNewick quotes an empty name, which was lost on reading it back ([c76764b](https://github.com/GMOD/newick/commit/c76764be5080dd8836d29ff81751aac2f14f2566))
+- Rerooting past a two-child root dropped the support value on the root's branch ([a7282af](https://github.com/GMOD/newick/commit/a7282af148e82f1d4e5d0a26687e95897d3ca6f5))
+
+### Chores
+
+- Drop persisted checkout credentials and the publish job's cache ([1604a9d](https://github.com/GMOD/newick/commit/1604a9d5553f5532720376f787c02fdee156abcc))
+
+### Other Changes
+
+- Bump deps, drop unused dev deps and stale ignores ([d4aeab4](https://github.com/GMOD/newick/commit/d4aeab4ffc662cfac3710cdbc32b37e995b2b626))
+- Throw on unbalanced Newick and stop at the first tree's ";" ([8d5208d](https://github.com/GMOD/newick/commit/8d5208d0ab4a59ba2dd97f33eca56a382901ff49))
+
 ## [1.1.0](https://github.com/GMOD/newick/compare/v1.0.3...v1.1.0) (2026-11-10)
 
 ### Documentation
